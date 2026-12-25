@@ -16,10 +16,9 @@ Liste vivante des choses qui attendent un accès, une décision ou du temps. Les
   - [ ] gérer la réponse « STOP » des clientes.
 - [ ] **`PUBLIC_BASE_URL`** : adresse publique du site (ex. `https://www.kyjabeaute.ca`) pour que les liens des
       courriels et SMS soient valides. En développement : `http://localhost:8000`.
-- [ ] **Redis + Celery : installer Redis et tester pour de vrai.** Le code est prêt et testé sans Redis
-      (envoi des messages en file avec reprises, rappels la veille et 2 h avant, annulation des prix sans réponse,
-      nettoyage des brouillons). Reste : installer Redis (Memurai ou WSL sous Windows), mettre `USE_CELERY=true`,
-      lancer `celery -A app.tasks.celery_app worker -B -P solo -l info` (voir README) et vérifier un rappel réel.
+- [x] **Redis + Celery testés pour de vrai** (Memurai 4.3.2 sous Windows) : worker et planificateur démarrent, les quatre tâches
+      planifiées et l'envoi des messages passent par Redis, un rappel de la veille réel est créé. Reste, en production (Linux) :
+      installer Redis, lancer le worker et **un seul** `beat` comme services (systemd), mettre `USE_CELERY=true`.
 - [ ] **Cloudflare R2** : créer les deux buckets (`kyja-beaute` public, `kyja-private` privé) et tester avec de vrais fichiers.
 - [ ] **Alertes du navigateur quand le site est fermé** (Web Push : service worker + clés VAPID). Aujourd'hui l'alerte
       fonctionne seulement quand le site est ouvert dans le navigateur.

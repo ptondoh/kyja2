@@ -28,13 +28,17 @@ nettoyage des brouillons.
 
 1. Démarrer Redis (sur Linux : `sudo apt install redis-server` ; sur Windows : Memurai ou Redis dans WSL — pas de Docker).
 2. Dans `.env` : `USE_CELERY=true` (et `REDIS_URL` si Redis n'est pas sur `localhost:6379`).
-3. Lancer le worker et le planificateur (en développement, un seul processus suffit, y compris sous Windows) :
+3. Lancer le **worker** et le **planificateur** (`beat`) dans **deux fenêtres** distinctes. Sous Windows, l'option `-B` (planificateur
+   intégré au worker) n'existe pas, et `-P solo` est nécessaire :
 
 ```
-celery -A app.tasks.celery_app worker -B -P solo -l info
+.\.venv\Scripts\celery.exe -A app.tasks.celery_app worker -P solo -l info
+.\.venv\Scripts\celery.exe -A app.tasks.celery_app beat -l info
 ```
 
-En production : un `worker` (`celery -A app.tasks.celery_app worker -l info`) et **un seul** `beat` (`celery -A app.tasks.celery_app beat -l info`).
+   (Sous Linux, en production : `celery -A app.tasks.celery_app worker -l info` et **un seul** `celery -A app.tasks.celery_app beat -l info`.)
+   Redis sous Windows : Memurai Developer (testé avec la version 4.3.2, Redis 7.2) ; installer en **administrateur**.
+   Un essai rapide d'une tâche : `.\.venv\Scripts\celery.exe -A app.tasks.celery_app call kyja.send_reminders`.
 Si Redis tombe, le site continue de répondre et envoie alors les messages lui-même.
 
 **Essayer les rappels sans attendre la veille** (depuis le dossier du projet, avec le Python du projet) :

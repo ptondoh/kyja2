@@ -30,7 +30,7 @@
   <th></th>
 </tr></thead><tbody>
 {% for a in items %}<tr>
-  <td>{{ a.starts_at | fr_date }}<br><span class="muted">{{ a.starts_at | fr_time }} → {{ a.ends_at | fr_time }}</span></td>
+  <td>{{ a.starts_at | fr_date }}<br><span class="muted">{{ a.starts_at | fr_time }} → {{ a.ends_at | fr_time }}</span><br><span class="muted">N° {{ a.id }}</span></td>
   <td>{{ a.client.full_name }}</td>
   <td>{{ a.hairdresser.user.full_name }}</td>
   <td>{{ a.service.name }}{% if a.booking_mode.value == 'custom' %} <span class="status status-confirmed">sur mesure</span>{% endif %}

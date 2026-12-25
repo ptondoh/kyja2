@@ -1,9 +1,9 @@
 """Application Celery : tâches de fond (envoi des messages) et tâches planifiées (rappels, nettoyages).
 
 Lancement (voir README / TODO.md) :
-    celery -A app.tasks.celery_app worker -B -P solo -l info     # développement, Windows compris (un seul processus)
-    celery -A app.tasks.celery_app worker -l info                # production : un worker …
-    celery -A app.tasks.celery_app beat -l info                  # … et un seul « beat » (le planificateur)
+    celery -A app.tasks.celery_app worker -P solo -l info        # Windows (développement) ; sous Linux, sans -P solo
+    celery -A app.tasks.celery_app beat -l info                  # le planificateur : UN SEUL, dans une autre fenêtre
+    (l'option -B du worker n'existe pas sous Windows)
 
 Tant que `USE_CELERY` n'est pas à `true`, le site ne s'en sert pas : il garde son fonctionnement intégré
 (envoi après la réponse, nettoyage dans le processus), donc rien ne casse sans Redis.
