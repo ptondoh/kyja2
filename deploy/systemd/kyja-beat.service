@@ -1,7 +1,7 @@
 [Unit]
 Description=KYJA BEAUTÉ - planificateur Celery beat (UN SEUL sur toute l'installation)
-After=network.target redis.service
-Wants=redis.service
+After=network.target redis.service valkey.service
+Wants=redis.service valkey.service
 
 [Service]
 Type=simple

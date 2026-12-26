@@ -20,6 +20,8 @@ SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 [ -f /etc/kyja/secrets.env ] || { echo "Lancez d'abord l'étape 1 : sudo bash deploy/01-systeme-rhel9.sh"; exit 1; }
 # shellcheck disable=SC1091
 . /etc/kyja/secrets.env
+REDIS_SVC="${REDIS_SVC:-redis}"
+PY="$(command -v python3.12 || command -v python3)"
 
 SITE="${1:-$(hostname -I | awk '{print $1}')}"
 APP=/opt/kyja/app
@@ -42,7 +44,7 @@ rm -rf /opt/kyja/app.old
 
 echo "== 2/7  Environnement Python"
 if [ ! -x "$VENV/bin/python" ]; then
-  runuser -u kyja -- python3.12 -m venv "$VENV"
+  runuser -u kyja -- "$PY" -m venv "$VENV"
 fi
 runuser -u kyja -- "$VENV/bin/python" -m pip install --quiet --upgrade pip
 # On installe les dépendances listées dans pyproject.toml (+ ffmpeg embarqué pour les vidéos), pas le projet lui-même.
@@ -133,7 +135,7 @@ echo "== 7/7  Démarrage"
 systemctl restart kyja-web kyja-worker kyja-beat
 systemctl restart nginx
 sleep 4
-for s in kyja-web kyja-worker kyja-beat nginx redis postgresql; do
+for s in kyja-web kyja-worker kyja-beat nginx "$REDIS_SVC" postgresql; do
   printf "   %-12s %s\n" "$s" "$(systemctl is-active "$s")"
 done
 echo -n "   /health      "

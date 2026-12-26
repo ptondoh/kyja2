@@ -1,7 +1,7 @@
 [Unit]
 Description=KYJA BEAUTÉ - worker Celery (envoi des messages, tâches de fond)
-After=network.target postgresql.service redis.service
-Wants=postgresql.service redis.service
+After=network.target postgresql.service redis.service valkey.service
+Wants=postgresql.service redis.service valkey.service
 
 [Service]
 Type=simple

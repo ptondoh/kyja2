@@ -1,6 +1,6 @@
-# Déploiement et développement sous Linux (RHEL 9)
+# Déploiement et développement sous Linux (RHEL 9 ou 10)
 
-Ce guide installe, sur **une machine virtuelle RHEL 9**, deux choses qui cohabitent :
+Ce guide installe, sur **une machine virtuelle RHEL 9 ou 10**, deux choses qui cohabitent :
 
 | | Développement | Site « type production » |
 |---|---|---|
@@ -10,6 +10,11 @@ Ce guide installe, sur **une machine virtuelle RHEL 9**, deux choses qui cohabit
 | Accès | `http://localhost:8000` (VS Code transmet le port) | `https://<adresse de la VM>` (nginx, HTTPS) |
 | Réglage `APP_ENV` | `dev` | `production` (cookies sécurisés, pas de `/docs`, clé secrète obligatoire) |
 | Redis / Celery | Redis installé ; Celery lancé à la main si besoin | worker et planificateur (`beat`) en services |
+
+> **RHEL 10 :** Python 3.12 y est fourni sous le paquet `python3`, les modules `dnf` n'existent plus, et **Redis est remplacé par Valkey**
+> (même protocole, même port 6379 ; Celery et le site ne voient aucune différence). Les scripts détectent la version tout seuls.
+> Sous RHEL 10, lisez « redis » comme « valkey » dans les commandes de ce guide (`sudo systemctl status valkey`, `valkey-cli`).
+> Il n'est pas testé non plus sur RHEL 10.
 
 > **Ce qui est vérifié et ce qui ne l'est pas.** Les scripts ont été écrits et relus sous Windows : leur syntaxe est vérifiée,
 > toutes les dépendances Python existent en version Linux (Python 3.12), et le site démarre en mode `production` avec la configuration
@@ -46,7 +51,7 @@ cd ~/kyja
 sudo bash deploy/01-systeme-rhel9.sh
 ```
 
-Installe Python 3.12, PostgreSQL (16 si disponible), Redis (7 si disponible), nginx ; ouvre les ports 80 et 443 ; autorise nginx
+Installe Python 3.12, PostgreSQL (16), Redis (RHEL 9) ou Valkey (RHEL 10), nginx ; ouvre les ports 80 et 443 ; autorise nginx
 à parler au site (SELinux) ; crée l'utilisateur `kyja` et les trois bases. Les mots de passe générés sont dans
 `/etc/kyja/secrets.env` (`sudo cat /etc/kyja/secrets.env`). Le script peut être relancé sans danger.
 
@@ -75,7 +80,7 @@ Ouvrez `https://192.168.X.Y` dans le navigateur de Windows et **acceptez l'avert
 ## 5. Vérifier que tout fonctionne
 
 ```
-systemctl is-active kyja-web kyja-worker kyja-beat nginx redis postgresql     # six fois « active »
+systemctl is-active kyja-web kyja-worker kyja-beat nginx redis postgresql     # six fois « active » (RHEL 10 : valkey au lieu de redis)
 curl -sk https://127.0.0.1/health                                              # {"status":"ok"}
 sudo journalctl -u kyja-worker -u kyja-beat -n 30 --no-pager
 ```
@@ -88,7 +93,7 @@ sudo journalctl -u kyja-worker -u kyja-beat -n 30 --no-pager
   ```
   sudo runuser -u kyja -- bash -c 'set -a; . /etc/kyja/kyja.env; set +a; cd /opt/kyja/app && /opt/kyja/venv/bin/python -m celery -A app.tasks.celery_app call kyja.send_reminders'
   ```
-- Panne de Redis : `sudo systemctl stop redis`, proposez un prix (le courriel doit quand même apparaître en « Aperçu »), puis
+- Panne de Redis : `sudo systemctl stop redis` (RHEL 10 : `valkey`), proposez un prix (le courriel doit quand même apparaître en « Aperçu »), puis
   `sudo systemctl start redis`.
 
 ## 6. L'environnement de développement (celui où vous et Claude travaillez)
@@ -96,9 +101,10 @@ sudo journalctl -u kyja-worker -u kyja-beat -n 30 --no-pager
 ### 6.1 Outils
 
 ```
-sudo dnf install -y python3.12 python3.12-pip git
+sudo dnf install -y python3 python3-pip git        # RHEL 9 : python3.12 python3.12-pip
 cd ~/kyja
-python3.12 -m venv .venv
+python3 -m venv .venv                              # RHEL 9 : python3.12 -m venv .venv
+python --version                                   # doit afficher 3.12 ou plus
 source .venv/bin/activate
 pip install -e ".[dev]"
 ```
@@ -195,7 +201,7 @@ Le plus simple est de repartir avec `seed_demo`. Les photos de `media_files/` et
 | Symptôme | Où regarder |
 |---|---|
 | `dnf` ne trouve rien | VM non enregistrée : `sudo subscription-manager register --auto-attach` |
-| `python3.12` introuvable | `dnf search python3.12` ; vérifier la version de RHEL (9.2 ou plus) |
+| `python3.12` introuvable | Normal sous RHEL 10 (le paquet s'appelle `python3`) ; sous RHEL 9, il faut la 9.4 ou plus |
 | Un service ne démarre pas | `sudo journalctl -u kyja-web -n 50 --no-pager` (idem `kyja-worker`, `kyja-beat`) |
 | « Permission denied » ou refus sans raison apparente | SELinux : `sudo ausearch -m avc -ts recent`, puis `sudo restorecon -Rv /opt/kyja /etc/kyja`. Essai : `sudo setenforce 0` ; si cela règle le problème, c'est SELinux (ne laissez pas ce réglage). |
 | `502 Bad Gateway` | `kyja-web` arrêté, ou nginx interdit par SELinux : `getsebool httpd_can_network_connect` doit afficher `on` |
