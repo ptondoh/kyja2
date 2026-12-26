@@ -19,6 +19,13 @@ Pour voir le site avec des données (coiffeuses, horaires, prestations) : `pytho
 
 `ffmpeg` doit être installé pour le traitement des vidéos.
 
+## Linux (RHEL 9) : développement et site « type production »
+
+Voir **`DEPLOIEMENT.md`** : deux scripts (`deploy/01-systeme-rhel9.sh`, `deploy/02-deployer.sh`) installent PostgreSQL, Redis, nginx (HTTPS),
+les services `kyja-web`, `kyja-worker` et `kyja-beat`, et le guide explique l'environnement de développement (VS Code Remote-SSH),
+Claude Code sous Linux (`CLAUDE.md`, reprise de la conversation) et le cycle de mise à jour.
+Les tests de navigateur utilisent Edge sous Windows ; sous Linux : `E2E_CHANNEL=chromium`.
+
 ## Tâches de fond (Redis + Celery)
 
 Optionnel en développement : sans `USE_CELERY=true`, le site envoie les messages et nettoie tout seul, dans son processus.

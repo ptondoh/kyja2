@@ -1,0 +1,22 @@
+[Unit]
+Description=KYJA BEAUTÉ - worker Celery (envoi des messages, tâches de fond)
+After=network.target postgresql.service redis.service
+Wants=postgresql.service redis.service
+
+[Service]
+Type=simple
+User=kyja
+Group=kyja
+WorkingDirectory=/opt/kyja/app
+EnvironmentFile=/etc/kyja/kyja.env
+ExecStart=/opt/kyja/venv/bin/python -m celery -A app.tasks.celery_app worker -l info --concurrency 2
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

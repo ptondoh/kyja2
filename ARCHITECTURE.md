@@ -650,7 +650,10 @@ Tous les envois sont traités de manière **asynchrone via Celery**. En cas d'é
 - [ ] Notifications email (Resend) via Celery
 - [ ] Backups automatisés PostgreSQL → R2
 - [ ] Health check + UptimeRobot
-- [ ] Déploiement VPS unique + Nginx + SSL
+- [ ] Déploiement VPS unique + Nginx + SSL — scripts et services prêts pour RHEL 9 (`DEPLOIEMENT.md`, `deploy/`), pas encore essayés sur un vrai serveur.
+      Disposition : nginx (HTTPS, port 443) → uvicorn (`kyja-web`, 127.0.0.1:8000, 2 processus) ; `kyja-worker` et un seul `kyja-beat` (Celery) ;
+      PostgreSQL et Redis locaux avec mot de passe ; code dans `/opt/kyja/app` (dernier commit), données dans `/opt/kyja/data`, configuration
+      dans `/etc/kyja/kyja.env` (les services lisent ce fichier ; `APP_ENV=production` exige HTTPS, une `SECRET_KEY` d'au moins 32 caractères et `ALLOWED_HOSTS`).
 - [ ] PWA activée (manifest + service worker manuel)
 
 ### V1 (Phase 2)

@@ -1,0 +1,22 @@
+[Unit]
+Description=KYJA BEAUTÉ - planificateur Celery beat (UN SEUL sur toute l'installation)
+After=network.target redis.service
+Wants=redis.service
+
+[Service]
+Type=simple
+User=kyja
+Group=kyja
+WorkingDirectory=/opt/kyja/app
+EnvironmentFile=/etc/kyja/kyja.env
+# Deux planificateurs enverraient chaque rappel en double : ne jamais en lancer un second.
+ExecStart=/opt/kyja/venv/bin/python -m celery -A app.tasks.celery_app beat -l info -s /opt/kyja/data/celerybeat-schedule
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -24,6 +24,10 @@ Liste vivante des choses qui attendent un accès, une décision ou du temps. Les
       fonctionne seulement quand le site est ouvert dans le navigateur.
 
 ## Mise en production
+- [ ] **Essai sous RHEL 9** : scripts, services systemd et nginx prêts (`DEPLOIEMENT.md`, dossier `deploy/`), mais **jamais exécutés
+      sur un vrai RHEL 9** (écrits et relus sous Windows : syntaxe, dépendances Linux et démarrage en mode production vérifiés).
+      À faire : les lancer dans la VM, corriger ce qui échoue (SELinux, dépôts), refaire les essais Celery sous Linux,
+      essayer les tests Playwright avec Chromium (`E2E_CHANNEL=chromium`).
 - [ ] Serveur (VPS au Canada), Nginx, HTTPS, `SECRET_KEY` solide, sauvegardes de la base testées, journaux.
 - [ ] Limitation des tentatives de connexion partagée entre processus (Redis), aujourd'hui en mémoire.
 - [ ] Chiffrement du téléphone et de l'adresse dans la base (demande des droits super-utilisateur PostgreSQL ou un chiffrement applicatif).

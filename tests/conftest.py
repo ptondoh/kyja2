@@ -14,6 +14,7 @@ _DEFAULT_TEST_DB = "postgresql+psycopg://kyja:kyja@localhost:5432/kyja_test"
 os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", _DEFAULT_TEST_DB)
 assert os.environ["DATABASE_URL"].rsplit("/", 1)[-1].endswith("_test"), "les tests doivent viser une base *_test"
 _TEST_FILES = _ROOT / "tmp_uploads" / "test_files"
+os.environ["USE_CELERY"] = "false"  # le .env du développeur peut l'activer ; les tests ne doivent pas dépendre de Redis
 os.environ["MEDIA_DIR"] = str(_TEST_FILES / "media")
 os.environ["PRIVATE_DIR"] = str(_TEST_FILES / "private")
 os.environ["UPLOAD_TMP_DIR"] = str(_TEST_FILES / "uploads")

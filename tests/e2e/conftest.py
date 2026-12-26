@@ -47,8 +47,10 @@ def base_url():
 def browser():
     with sync_playwright() as p:
         # E2E_HEADED=1 : fenêtre visible ; E2E_SLOWMO=500 : ralentit chaque action (en ms).
+        # E2E_CHANNEL : « msedge » par défaut (Windows) ; sous Linux, E2E_CHANNEL=chromium (playwright install chromium).
+        channel = os.environ.get("E2E_CHANNEL", "msedge")
         b = p.chromium.launch(
-            channel="msedge",
+            channel=None if channel == "chromium" else channel,
             headless=os.environ.get("E2E_HEADED") != "1",
             slow_mo=int(os.environ.get("E2E_SLOWMO", "0")),
         )

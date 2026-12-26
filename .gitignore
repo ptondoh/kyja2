@@ -16,3 +16,6 @@ node_modules/
 
 # Celery beat (fichier de planification local)
 celerybeat-schedule*
+
+# Archive de la conversation Claude Code (contient des mots de passe de test)
+claude-contexte.*
