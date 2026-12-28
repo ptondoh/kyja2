@@ -62,6 +62,7 @@ done
 restorecon -R /opt/kyja/venv
 
 echo "== 3/7  Configuration (/etc/kyja/kyja.env)"
+chgrp kyja /etc/kyja && chmod 750 /etc/kyja   # « kyja » doit pouvoir lire le dossier (corrige aussi une installation déjà faite)
 if [ ! -f "$ENVFILE" ]; then
   IP="$(hostname -I | awk '{print $1}')"
   umask 027

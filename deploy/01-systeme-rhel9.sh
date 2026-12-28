@@ -91,6 +91,8 @@ REDISCLI_AUTH="$REDIS_PASSWORD" "$REDIS_CLI" ping | grep -q PONG && echo "   ${R
 
 echo "== 5/7  Utilisateur « kyja » et dossiers"
 id kyja >/dev/null 2>&1 || useradd --system --home-dir /opt/kyja --create-home --shell /sbin/nologin kyja
+# Le dossier de configuration doit être traversable par « kyja » (secrets.env, lui, reste lisible par root seul).
+chgrp kyja /etc/kyja && chmod 750 /etc/kyja
 install -d -o kyja -g kyja -m 750 /opt/kyja /opt/kyja/data /opt/kyja/data/media /opt/kyja/data/private /opt/kyja/data/uploads
 
 echo "== 6/7  Pare-feu et SELinux"
