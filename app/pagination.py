@@ -50,7 +50,7 @@ def paginate(db: Session, query, raw_page: str | int | None, per_page: int = PER
 
 def like(text: str) -> str:
     """Motif `ILIKE '%…%'` : les % et _ saisis sont cherchés tels quels (à utiliser avec escape="\\\\")."""
-    return "%" + text.replace("\\", "\\\\").replace("%", "\%").replace("_", "\_") + "%"
+    return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
 
 
 def paginate_list(rows: list, raw_page: str | int | None, per_page: int = PER_PAGE) -> Page:

@@ -135,7 +135,10 @@ systemctl enable nginx >/dev/null 2>&1
 echo "== 7/7  Démarrage"
 systemctl restart kyja-web kyja-worker kyja-beat
 systemctl restart nginx
-sleep 4
+for _ in $(seq 1 30); do  # le site met quelques secondes à démarrer
+  curl -sf --max-time 2 http://127.0.0.1:8000/health >/dev/null 2>&1 && break
+  sleep 1
+done
 for s in kyja-web kyja-worker kyja-beat nginx "$REDIS_SVC" postgresql; do
   printf "   %-12s %s\n" "$s" "$(systemctl is-active "$s")"
 done
