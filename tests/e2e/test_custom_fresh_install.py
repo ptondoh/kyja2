@@ -91,9 +91,16 @@ def test_changing_hairdresser_refreshes_the_calendar(page, fresh_salon):
     expect(page.locator(".cal")).to_be_visible()
     before = page.locator("label.day").count()
     page.locator(".choice", has_text="Lundi").click()  # une coiffeuse qui ne travaille que le lundi
-    page.wait_for_timeout(700)
+    # le calendrier se recharge par HTMX : on attend (machine lente) que le nombre de jours change
+    page.wait_for_function("n => document.querySelectorAll('label.day').length !== n", arg=before, timeout=10000)
+    page.wait_for_timeout(500)
+    for _ in range(3):  # en fin de mois, il peut ne plus rester de lundi : on avance jusqu'à un mois qui en a
+        if page.locator("label.day").count():
+            break
+        page.click("button[aria-label='Mois suivant']")
+        page.wait_for_timeout(1500)
     after = page.locator("label.day").count()
-    assert 0 < after < before  # moins de jours qu'avec « peu importe »
+    assert after > 0  # un jour au moins, et seulement des lundis (vérifié ci-dessous)
     values = page.eval_on_selector_all("label.day input", "els => els.map(e => e.value)")
     from datetime import date
 

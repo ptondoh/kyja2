@@ -7,7 +7,7 @@ Ce guide installe, sur **une machine virtuelle RHEL 9 ou 10**, deux choses qui c
 | Où | `~/kyja` (clone git), vous y travaillez avec VS Code et Claude | `/opt/kyja` (installé par script) |
 | Base | `kyja_dev` (et `kyja_test` pour les tests) | `kyja` |
 | Démarrage | à la main : `uvicorn --reload` | services systemd qui redémarrent seuls |
-| Accès | `http://localhost:8000` (VS Code transmet le port) | `https://<adresse de la VM>` (nginx, HTTPS) |
+| Accès | `http://localhost:8001` (VS Code transmet le port) ou `http://<adresse de la VM>:8001` | `https://<adresse de la VM>` (nginx, HTTPS) |
 | Réglage `APP_ENV` | `dev` | `production` (cookies sécurisés, pas de `/docs`, clé secrète obligatoire) |
 | Redis / Celery | Redis installé ; Celery lancé à la main si besoin | worker et planificateur (`beat`) en services |
 
@@ -119,7 +119,8 @@ SECRET_KEY=change-me
 DATABASE_URL=postgresql+psycopg://kyja:<DB_PASSWORD>@localhost:5432/kyja_dev
 REDIS_URL=redis://:<REDIS_PASSWORD>@localhost:6379/1
 USE_CELERY=false
-PUBLIC_BASE_URL=http://localhost:8000
+PUBLIC_BASE_URL=http://localhost:8001
+ALLOWED_HOSTS=["localhost","127.0.0.1","<adresse de la VM>"]
 ```
 
 Les tests utilisent `kyja_test` ; ajoutez dans `~/.bashrc` :
@@ -128,7 +129,7 @@ Les tests utilisent `kyja_test` ; ajoutez dans `~/.bashrc` :
 export TEST_DATABASE_URL="postgresql+psycopg://kyja:<DB_PASSWORD>@localhost:5432/kyja_test"
 ```
 
-(`APP_ENV=dev` permet de travailler en `http://localhost:8000` ; le site « type production » tourne à côté, avec sa propre base.)
+(`APP_ENV=dev` permet de travailler en `http://localhost:8001`. Le port 8000 est pris par le site « type production », qui tourne à côté avec sa propre base.)
 
 ### 6.3 Premier démarrage
 
@@ -136,14 +137,16 @@ export TEST_DATABASE_URL="postgresql+psycopg://kyja:<DB_PASSWORD>@localhost:5432
 python -m alembic upgrade head
 python -m scripts.seed_demo
 python -m scripts.create_admin vous@exemple.com "Votre nom"
-python -m uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8001
 ```
+
+Pour y accéder depuis Windows par l'adresse de la VM, ouvrez le port : `sudo firewall-cmd --add-port=8001/tcp` (temporaire ; ajoutez `--permanent` puis `--reload` pour le garder).
 
 ### 6.4 VS Code (Remote-SSH)
 
 Sur Windows, dans VS Code : extension **Remote - SSH**, puis *Connect to Host* `utilisateur@192.168.X.Y`, et ouvrez le dossier
 `~/kyja`. Choisissez l'interpréteur `~/kyja/.venv/bin/python`. Lancez `uvicorn` dans le terminal intégré : VS Code transmet
-le port 8000, donc `http://localhost:8000` s'ouvre dans le navigateur de Windows.
+le port 8001, donc `http://localhost:8001` s'ouvre dans le navigateur de Windows.
 
 ### 6.5 Tests
 

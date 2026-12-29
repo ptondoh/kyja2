@@ -1,7 +1,7 @@
 # KYJA BEAUTÉ : consignes pour Claude Code
 
 Application web d'un salon de coiffure, **en français**. FastAPI + Jinja2 + HTMX + Tailwind v4, SQLAlchemy 2 / Alembic, PostgreSQL,
-Celery + Redis. Branche de travail : `master` (dépôt https://github.com/ptondoh/kyja2). Les branches `v01` et `v02` ne se touchent pas.
+Celery + Redis (Valkey sous RHEL 10 / CentOS Stream 10). Branche de travail : `master` (dépôt https://github.com/ptondoh/kyja2). Les branches `v01` et `v02` ne se touchent pas.
 Documents de référence : `PRD.md` (besoins), `ARCHITECTURE.md` (technique), `README.md`, `TODO.md` (ce qui reste), `DEPLOIEMENT.md` (Linux).
 
 ## Règles données par le propriétaire (toujours valables)
@@ -21,11 +21,11 @@ Documents de référence : `PRD.md` (besoins), `ARCHITECTURE.md` (technique), `R
 ## Commandes (Linux ; sous Windows : `.venv\Scripts\python.exe`)
 ```
 python -m pytest -q -x --ignore=tests/e2e        # tests rapides (base kyja_test)
-E2E_CHANNEL=chromium python -m pytest tests/e2e  # tests de navigateur (Playwright) ; sous Windows : Edge par défaut
+E2E_CHANNEL=chrome python -m pytest tests/e2e    # tests de navigateur (Playwright) ; Linux : chrome ou chromium ; Windows : Edge par défaut
 python -m alembic upgrade head                   # migrations ; `alembic check` doit rester propre
 python -m scripts.security_check                 # bandit + pip-audit
 python -m scripts.seed_demo                      # données de démonstration ; create_admin pour un compte administrateur
-python -m uvicorn app.main:app --reload          # serveur de développement (http://localhost:8000)
+python -m uvicorn app.main:app --reload --port 8001   # développement (http://localhost:8001 ; sous Windows : 8000). Sous Linux le port 8000 est pris par kyja-web
 ```
 CSS : `bin/tailwindcss -i app/static/css/input.css -o app/static/css/style.css --minify` (le résultat `style.css` est versionné).
 
@@ -34,5 +34,5 @@ CSS : `bin/tailwindcss -i app/static/css/input.css -o app/static/css/style.css -
 Les messages passent par la table `message_outbox` (statut `preview` tant que Resend/Twilio ne sont pas configurés).
 
 ## Déploiement
-Voir `DEPLOIEMENT.md` : RHEL 9, services systemd (`kyja-web`, `kyja-worker`, `kyja-beat`), nginx en HTTPS, PostgreSQL, Redis.
+Voir `DEPLOIEMENT.md` : RHEL 9/10 ou CentOS Stream 10 (VM d'essai : CentOS Stream 10), services systemd (`kyja-web`, `kyja-worker`, `kyja-beat`), nginx en HTTPS, PostgreSQL, Redis/Valkey.
 Le code déployé est le dernier commit ; la configuration du serveur est dans `/etc/kyja/kyja.env`.

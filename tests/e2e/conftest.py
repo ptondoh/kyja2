@@ -29,7 +29,7 @@ def base_url():
         cwd=ROOT,
     )
     url = f"http://127.0.0.1:{port}"
-    for _ in range(50):
+    for _ in range(200):  # jusqu'à ~40 s : le démarrage est lent sur une petite machine
         try:
             if requests.get(f"{url}/health", timeout=1).status_code == 200:
                 break
@@ -80,13 +80,19 @@ def shot(page):
 
 def pick_day(page, iso_day: str) -> None:
     """Clique un jour du calendrier mensuel (avance de mois si besoin) ; les heures se chargent ensuite."""
+    day = page.locator(f"label.day:has(input[value='{iso_day}'])")
     for _ in range(4):
-        day = page.locator(f"label.day:has(input[value='{iso_day}'])")
         if day.count():
             day.click()
             return
         page.click("button[aria-label='Mois suivant']")
-        page.wait_for_timeout(300)
+        try:  # le mois suivant arrive par HTMX : on attend le jour (machine lente) au lieu d'un délai fixe
+            day.wait_for(state="attached", timeout=4000)
+        except Exception:  # noqa: BLE001 - le jour n'est pas dans ce mois : on passe au suivant
+            pass
+    if day.count():
+        day.click()
+        return
     raise AssertionError(f"jour {iso_day} introuvable dans le calendrier")
 
 

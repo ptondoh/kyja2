@@ -41,6 +41,9 @@ dev = [
   "schemathesis>=3.34",
 ]
 
+[tool.setuptools.packages.find]
+include = ["app*"]  # seul le dossier app est un paquet (deploy, design, alembic… ne le sont pas)
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"

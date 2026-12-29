@@ -113,9 +113,12 @@ def status(mail_id):
 
 def test_celery_path_delivers_messages(queued_mail, monkeypatch):
     monkeypatch.setattr(dispatch, "celery_enabled", lambda: True)
-    monkeypatch.setattr(celery_app.conf, "task_always_eager", True)  # sans Redis : la tâche s'exécute sur place
-    dispatch.send_messages([queued_mail])
-    assert status(queued_mail) == "preview"
+    celery_app.conf.update(task_always_eager=True)  # sans Redis : la tâche s'exécute sur place
+    try:
+        dispatch.send_messages([queued_mail])
+        assert status(queued_mail) == "preview"
+    finally:
+        celery_app.conf.update(task_always_eager=False)
 
 
 def test_site_never_depends_on_the_broker(queued_mail, monkeypatch):
