@@ -215,6 +215,19 @@ Le plus simple est de repartir avec `seed_demo`. Les photos de `media_files/` et
 
 Commandes utiles : `sudo systemctl restart kyja-web kyja-worker kyja-beat`, `sudo journalctl -u kyja-web -f`, `sudo nginx -t`.
 
+## 9 bis. Resend et Twilio (essais réels faits sur cette VM)
+
+Clés dans `/etc/kyja/kyja.env` (site « type production ») et `~/kyja/.env` (développement), puis
+`sudo systemctl restart kyja-web kyja-worker kyja-beat` : `RESEND_API_KEY`, `EMAIL_FROM`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`.
+Sans elles, tout reste en « aperçu ». Le circuit complet (prix proposé, file Valkey, worker, Resend, Twilio) a été vérifié.
+
+| | Compte d'essai (gratuit) | Pour de vraies clientes |
+|---|---|---|
+| Resend | 3 000 courriels/mois, 100/jour ; écrit **seulement à l'adresse du compte** ; `onboarding@resend.dev` ; Hotmail classe en indésirable | Domaine vérifié (SPF/DKIM), `EMAIL_FROM` à ce domaine |
+| Twilio | écrit **seulement aux numéros vérifiés** (console Twilio) ; préfixe « Sent from your Twilio trial account » ; 30 jours | Compte payant + numéro canadien |
+
+Dans le site, une cliente reçoit un SMS seulement si elle a un téléphone **et** a coché « SMS » dans son profil (`/clients/me`).
+
 ## 10. Ce qui reste pour une vraie production
 
 Nom de domaine et certificat Let's Encrypt (remplacer le certificat auto-signé dans `deploy/nginx/kyja.conf`), clés Resend et Twilio

@@ -4,14 +4,20 @@ Liste vivante des choses qui attendent un accès, une décision ou du temps. Les
 
 ## En attente d'accès externes (rien n'est envoyé pour de vrai tant qu'ils manquent)
 
-- [ ] **Clé Resend (courriel)** : créer un compte Resend, vérifier le domaine du salon (enregistrements SPF/DKIM),
-      puis renseigner `RESEND_API_KEY` et `EMAIL_FROM` dans `.env`. D'ici là, les courriels sont enregistrés
-      en « aperçu » et visibles dans **Admin → Messages envoyés**. Une fois la clé en place :
-  - [ ] envoyer un vrai courriel de test et vérifier l'arrivée (hors courriers indésirables) ;
+- [~] **Resend (courriel)** : compte créé et **testé pour de vrai** (courriel d'essai et prix proposé par le worker, reçus). En mode essai
+      (`EMAIL_FROM=onboarding@resend.dev`), Resend n'écrit **qu'à l'adresse du compte** (les autres sont refusés : « failed » après 3 essais) et
+      Hotmail classe les messages en courrier indésirable. Reste : **un nom de domaine à vous**, à vérifier chez Resend (SPF/DKIM), puis
+      `EMAIL_FROM=no-reply@votredomaine`. D'ici là, seuls les messages à l'adresse du compte partent.
+  - [x] envoyer un vrai courriel de test et vérifier l'arrivée (fait : boîte Hotmail, dossier indésirables) ;
   - [ ] ajouter l'en-tête `List-Unsubscribe` aux courriels promotionnels (désabonnement en un clic dans Gmail/Outlook) ; le lien de désabonnement dans le message existe déjà.
-- [ ] **Compte Twilio (SMS)** : créer un compte, acheter un numéro canadien, puis renseigner `TWILIO_ACCOUNT_SID`,
-      `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` dans `.env`. D'ici là, les SMS sont en « aperçu » (Admin → Messages envoyés).
-  - [ ] envoyer un vrai SMS de test ;
+- [~] **Twilio (SMS)** : compte d'**essai** créé et **testé pour de vrai** (SMS d'essai et prix proposé par le worker, reçus). Limites de l'essai :
+      n'écrit qu'aux numéros **vérifiés** dans la console, préfixe « Sent from your Twilio trial account », expire après 30 jours.
+      Reste, pour écrire à de vraies clientes : **passer au compte payant** (et un numéro canadien, vérification des numéros sans frais).
+  - [x] envoyer un vrai SMS de test (fait) ;
+  - [ ] **SMS trop long** : le prix proposé fait ~180 caractères (lien de 73 caractères) donc 2 messages, lien coupé. Raccourcir le texte et le jeton du lien ;
+  - [ ] **numéros** : `normalize_phone` ajoute +1 aux 10 chiffres ; un numéro français tapé `06…` devient `+1 06…` (invalide). Refuser les indicatifs régionaux commençant par 0 ou 1 ;
+  - [ ] une cliente doit **cocher « SMS » dans son profil** (désactivé par défaut) pour en recevoir ;
+  - [ ] les messages vers les comptes de démonstration (`@demo.kyja`) échouent chez Resend (3 essais chacun) : les traiter comme non envoyables ;
   - [ ] vérifier le texte de consentement SMS avec les règles canadiennes (LCAP/CASL) ;
   - [ ] gérer la réponse « STOP » des clientes.
 - [ ] **`PUBLIC_BASE_URL`** : adresse publique du site (ex. `https://www.kyjabeaute.ca`) pour que les liens des
