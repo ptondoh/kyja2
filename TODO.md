@@ -29,6 +29,25 @@ Liste vivante des choses qui attendent un accès, une décision ou du temps. Les
 - [ ] **Alertes du navigateur quand le site est fermé** (Web Push : service worker + clés VAPID). Aujourd'hui l'alerte
       fonctionne seulement quand le site est ouvert dans le navigateur.
 
+## Prochaines fonctions (décidées, à faire dans cet ordre)
+
+- [ ] **Validation des numéros de téléphone** (une seule règle `normalize_phone`, appliquée à l'inscription, au profil et à la saisie de l'admin) :
+  - 10 chiffres : l'indicatif régional et l'indicatif de central ne commencent ni par 0 ni par 1 (sinon refusé) ; 11 chiffres commençant par 1 : mêmes règles ;
+  - `+` suivi de 8 à 15 chiffres : numéro international accepté tel quel ; tout le reste refusé ;
+  - message d'erreur clair à la saisie (« Au Canada et aux États-Unis, entrez 10 chiffres… Pour un autre pays, commencez par + et l'indicatif ») ;
+  - le numéro reste enregistré tel que tapé, seul l'envoi utilise la forme `+1…` ; les anciens numéros ne sont pas modifiés, mais le profil explique
+    « ce numéro n'est pas valide pour les SMS » ; tests des cas valides/invalides et des trois formulaires. À trancher : bibliothèque `phonenumbers` (tous les pays) ou règles maison.
+- [ ] **SMS plus court** : texte du prix sans jour ni année, jeton du lien plus court (22 caractères, 128 bits) pour tenir en un seul SMS (voir Twilio plus haut).
+- [ ] **Vérification par code du courriel et du téléphone à l'inscription**, **activable par l'administrateur** (Admin → Paramètres) :
+  - deux interrupteurs indépendants : « vérifier le courriel par un code » et « vérifier le téléphone par un code » ; l'administrateur peut activer l'un, l'autre, les deux ou aucun ;
+  - à l'inscription, un code à 6 chiffres est envoyé à l'adresse (courriel) ou au numéro (SMS) saisis ; la cliente le tape pour valider ;
+  - sécurité : code stocké haché, valable 10 minutes, 5 essais maximum, renvoi limité (1 par minute), limite par adresse IP et par compte ;
+  - nouvelles données : code, date d'expiration, essais, et « courriel vérifié le » / « téléphone vérifié le » sur la cliente ;
+  - changer de courriel ou de téléphone dans le profil redemande un code (si l'interrupteur est actif) ;
+  - à trancher : ce qu'une cliente non vérifiée peut faire (se connecter mais pas réserver ?), le cas des comptes existants (considérés vérifiés ?), les clientes créées par le salon
+    (réservation par téléphone, sans mot de passe), et le coût : chaque code par SMS est un SMS facturé avec un compte Twilio payant (ne fonctionne qu'avec les numéros vérifiés en essai) ;
+  - dépend de : Resend avec domaine (courriel vers de vraies clientes), Twilio payant (SMS), validation des numéros ci-dessus ; tests (dont Playwright), puis mise à jour de `PRD.md`, `ARCHITECTURE.md`, `README.md`.
+
 ## Mise en production
 - [ ] **Essai sous RHEL 9** : scripts, services systemd et nginx prêts (`DEPLOIEMENT.md`, dossier `deploy/`), mais **jamais exécutés
       sur un vrai RHEL 9** (écrits et relus sous Windows : syntaxe, dépendances Linux et démarrage en mode production vérifiés).
